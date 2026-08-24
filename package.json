@@ -1,13 +1,14 @@
 {
   "name": "@voxelkloud/format-single",
-  "version": "0.1.0",
-  "description": "The single-file tier for voxelkloud: a LAS or LAZ with no index, downloaded whole and turned into a streamable octree in the browser.",
+  "version": "0.2.0",
+  "description": "The single-file tier for voxelkloud: a LAS, LAZ, E57, PLY, PCD or XYZ with no index, downloaded whole and turned into a streamable octree in the browser.",
   "license": "MIT",
   "keywords": [
     "point-cloud",
     "lidar",
     "las",
     "laz",
+    "e57",
     "octree",
     "webgpu"
   ],

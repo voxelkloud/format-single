@@ -1,7 +1,7 @@
 # @voxelkloud/format-single
 
 The single-file tier for [voxelkloud](../../README.md): a `.las`, `.laz`,
-`.ply`, `.pcd` or `.xyz` with no index at all.
+`.e57`, `.ply`, `.pcd` or `.xyz` with no index at all.
 
 ```sh
 npm install @voxelkloud/format-single
@@ -76,8 +76,17 @@ The ceiling is **20 million points**, measured: see
 [`@voxelkloud/wasm-build`](../wasm-build/) for the 31 seconds and 1.7 GB behind
 that number.
 
-Past LAS it also reads **PLY, PCD and XYZ**, which have no index either and
-never will — there is nowhere in any of them to put one.
+Past LAS it also reads **E57, PLY, PCD and XYZ**, which have no index either
+and never will — there is nowhere in any of them to put one.
+
+**E57** is the one with real structure behind it: the terrestrial-scanner
+interchange format, an XML section at the end of the file over bitpacked binary
+sections. Every scan's pose is applied and spherical records are converted, so
+a multi-scan file arrives as one cloud in the file's own frame rather than as
+several clouds on top of each other. Records that carry no position — the
+no-returns of a scan grid, 58% of libE57's own pump sample — are dropped rather
+than written at the origin, and which scan a point came from survives as its
+LAS point source id.
 
 ## The tie-break with COPC
 

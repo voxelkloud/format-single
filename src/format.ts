@@ -12,12 +12,12 @@ import type { SingleFileSource } from "./types.js";
  * it and rebuilding an octree it already contains. Letting COPC win that tie is
  * the difference between three ranged reads and a two-gigabyte download.
  *
- * The other four formats it reads — PLY, PCD, XYZ — are nobody else's, so it
- * claims those outright.
+ * The other four formats it reads — E57, PLY, PCD and XYZ — are nobody else's,
+ * so it claims those outright.
  */
 export const singleFileFormat: PointCloudFormat<SingleFileSource> = {
   id: "las-file",
-  label: "LAS / LAZ / PLY / PCD / XYZ",
+  label: "LAS / LAZ / E57 / PLY / PCD / XYZ",
 
   sniffUrl: (url) => urlScore(url),
 
@@ -32,6 +32,11 @@ export const singleFileFormat: PointCloudFormat<SingleFileSource> = {
       // driver is the fallback that makes an ordinary LAZ work at all.
       return 1;
     }
+    // E57 puts its signature at byte 0 and nobody else uses it. The check is
+    // on BYTES rather than on `head`: everything after those eight characters
+    // is binary, and a text decode of a binary prefix is not guaranteed to
+    // leave even the ASCII part where it was.
+    if (isE57(probe)) return 3;
     if (probe.head.startsWith("ply")) return 3;
     // PCD opens with a `#` comment line in every writer's output, so the tokens
     // are looked for in the first block rather than at byte 0.
@@ -65,6 +70,7 @@ function urlScore(url: string): number {
   // driver only gets the file when COPC has declined it.
   if (path.endsWith(".laz") || path.endsWith(".las")) return 1;
   if (
+    path.endsWith(".e57") ||
     path.endsWith(".ply") ||
     path.endsWith(".pcd") ||
     path.endsWith(".xyz") ||
@@ -76,6 +82,15 @@ function urlScore(url: string): number {
   // worth a claim.
   if (path.endsWith(".txt") || path.endsWith(".csv")) return 1;
   return 0;
+}
+
+/** `ASTM-E57`, the eight bytes every E57 file opens with. */
+const E57_SIGNATURE = [0x41, 0x53, 0x54, 0x4d, 0x2d, 0x45, 0x35, 0x37];
+
+function isE57(probe: FormatProbe): boolean {
+  const bytes = probe.bytes;
+  if (bytes === undefined || bytes.length < E57_SIGNATURE.length) return false;
+  return E57_SIGNATURE.every((byte, at) => bytes[at] === byte);
 }
 
 /**

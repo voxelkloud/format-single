@@ -274,8 +274,9 @@ describe("singleFileFormat", () => {
   });
 
   it("claims the formats nobody else wants", () => {
-    // PLY, PCD and XYZ have no index and no second driver competing for them,
-    // so unlike `.laz` there is no tie to lose.
+    // E57, PLY, PCD and XYZ have no index and no second driver competing for
+    // them, so unlike `.laz` there is no tie to lose.
+    expect(singleFileFormat.sniffUrl("https://x.test/scan.e57")).toBe(2);
     expect(singleFileFormat.sniffUrl("https://x.test/scan.ply")).toBe(2);
     expect(singleFileFormat.sniffUrl("https://x.test/scan.pcd")).toBe(2);
     expect(singleFileFormat.sniffUrl("https://x.test/scan.xyz")).toBe(2);
@@ -294,6 +295,9 @@ describe("singleFileFormat", () => {
       bytes: new TextEncoder().encode(head),
       contentType: undefined,
     });
+    // E57's signature is at byte 0 and belongs to nobody else.
+    expect(singleFileFormat.sniff(probe("ASTM-E57\u0000\u0000"))).toBe(3);
+    expect(singleFileFormat.sniff(probe("ASTM-E5"))).toBe(0);
     expect(
       singleFileFormat.sniff(probe("ply\nformat ascii 1.0\nelement vertex 3\n")),
     ).toBe(3);
