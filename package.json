@@ -1,6 +1,6 @@
 {
   "name": "@voxelkloud/format-single",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "The single-file tier for voxelkloud: a LAS, LAZ, E57, PLY, PCD or XYZ with no index, downloaded whole and turned into a streamable octree in the browser.",
   "license": "MIT",
   "keywords": [
