@@ -11,7 +11,7 @@
 // the same one COPC and EPT use, because what comes out of the builder is
 // exactly what comes out of a COPC chunk: raw LAS point records.
 
-import { VoxelkloudError, crsFromWkt } from "@voxelkloud/core";
+import { VoxelkloudError, createTransport, crsFromWkt } from "@voxelkloud/core";
 import type {
   CrsDeclaration,
   LoadSourceOptions,
@@ -29,8 +29,6 @@ import { buildInWorker, workerAvailable } from "./build-in-worker.js";
 import type { BuiltShape } from "./build-in-worker.js";
 import type { SingleFileSource, SingleFileWarning } from "./types.js";
 
-const defaultFetch = (input: string, init?: RequestInit): Promise<Response> =>
-  globalThis.fetch(input, init);
 
 export interface LoadSingleFileOptions extends LoadSourceOptions {
   /**
@@ -72,10 +70,7 @@ export async function loadSingleFileSource(
   options: LoadSingleFileOptions = {},
 ): Promise<SingleFileSource> {
   const url = input instanceof URL ? input.href : input;
-  const transport: PointCloudTransport = {
-    fetch: options.fetch ?? defaultFetch,
-    requestInit: options.requestInit,
-  };
+  const transport: PointCloudTransport = createTransport(options);
 
   const bytes = options.bytes ?? (await fetchWhole(transport, url, options.signal));
 
