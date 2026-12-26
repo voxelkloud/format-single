@@ -273,6 +273,19 @@ describe("singleFileFormat", () => {
     ).toBe(0);
   });
 
+  it("recognises a Leica .pts, which opens with its point count", () => {
+    const sniff = (head: string) =>
+      singleFileFormat.sniff({
+        url: "https://x.test/scan.pts",
+        json: undefined,
+        head,
+        bytes: new TextEncoder().encode(head),
+        contentType: undefined,
+      });
+    expect(sniff("2\n1 2 3 -100 10 20 30\n4 5 6 -90 40 50 60\n")).toBeGreaterThan(0);
+    expect(sniff("2\n3\n1 2 3\n")).toBe(0);
+  });
+
   it("claims the formats nobody else wants", () => {
     // E57, PLY, PCD and XYZ have no index and no second driver competing for
     // them, so unlike `.laz` there is no tie to lose.

@@ -117,9 +117,15 @@ function looksLikeXyz(probe: FormatProbe): boolean {
   } catch {
     return false;
   }
+  let counted = false;
   for (const line of text.split("\n")) {
     const row = line.trim();
     if (row === "" || row.startsWith("#") || row.startsWith("//")) continue;
+    // A Leica `.pts` opens with its point count, alone on a line.
+    if (!counted && /^\d+$/.test(row)) {
+      counted = true;
+      continue;
+    }
     const fields = row.split(/[\s,;]+/).filter((f) => f !== "");
     if (fields.length < 3) return false;
     return fields
